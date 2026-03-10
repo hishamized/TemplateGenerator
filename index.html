@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Offer Template Builder</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+.canvas-page {
+    position: relative;
+    background: white;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+.canvas-element {
+    position: absolute;
+    cursor: move;
+}
+
+.resize-handle {
+    width: 10px;
+    height: 10px;
+    background: #2563eb;
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+    cursor: se-resize;
+}
+</style>
+</head>
+
+<body class="bg-gray-100">
+<!-- Table Toolbar -->
+<div id="tableToolbar" class="fixed bg-white shadow border rounded p-2 flex items-center space-x-2 z-50" style="display:none; top:80px; left:50%; transform:translateX(-50%);">
+    <button id="addRowBtn" class="border px-2">Add Row</button>
+    <button id="delRowBtn" class="border px-2">Delete Row</button>
+    <button id="addColBtn" class="border px-2">Add Col</button>
+    <button id="delColBtn" class="border px-2">Delete Col</button>
+    <label>Cell Padding:
+        <input id="cellPaddingInput" type="number" min="0" max="40" value="8" class="border w-12 p-1">
+    </label>
+    <label>Border:
+        <select id="borderStyleSelect" class="border p-1">
+            <option value="solid">Solid</option>
+            <option value="dashed">Dashed</option>
+            <option value="dotted">Dotted</option>
+            <option value="double">Double</option>
+        </select>
+        <input id="borderWidthInput" type="number" min="1" max="10" value="1" class="border w-12 p-1"> px
+    </label>
+    <label>Border Color:
+        <input id="borderColorPicker" type="color" class="border p-1 align-middle" value="#2563eb" style="width:32px;">
+        <select id="borderColorPreset" class="border p-1 align-middle">
+            <option value="#2563eb">Blue</option>
+            <option value="#111111">Black</option>
+            <option value="#e11d48">Red</option>
+            <option value="#16a34a">Green</option>
+            <option value="#f59e42">Orange</option>
+            <option value="#fbbf24">Yellow</option>
+            <option value="#f1f5f9">White</option>
+        </select>
+    </label>
+    <label>Cell Text Color:
+        <input id="cellTextColorPicker" type="color" class="border p-1 align-middle" value="#111111" style="width:32px;">
+        <select id="cellTextColorPreset" class="border p-1 align-middle">
+            <option value="#111111">Black</option>
+            <option value="#e11d48">Red</option>
+            <option value="#2563eb">Blue</option>
+            <option value="#16a34a">Green</option>
+            <option value="#f59e42">Orange</option>
+            <option value="#fbbf24">Yellow</option>
+            <option value="#f1f5f9">White</option>
+        </select>
+    </label>
+</div>
+<!-- Table Toolbar -->
+<div id="tableToolbar" class="fixed bg-white shadow border rounded p-2 flex items-center space-x-2 z-50" style="display:none; top:80px; left:50%; transform:translateX(-50%);">
+    <button id="addRowBtn" class="border px-2">Add Row</button>
+    <button id="delRowBtn" class="border px-2">Delete Row</button>
+    <button id="addColBtn" class="border px-2">Add Col</button>
+    <button id="delColBtn" class="border px-2">Delete Col</button>
+    <label>Cell Padding:
+        <input id="cellPaddingInput" type="number" min="0" max="40" value="8" class="border w-12 p-1">
+    </label>
+    <label>Border:
+        <select id="borderStyleSelect" class="border p-1">
+            <option value="solid">Solid</option>
+            <option value="dashed">Dashed</option>
+            <option value="dotted">Dotted</option>
+            <option value="double">Double</option>
+        </select>
+        <input id="borderWidthInput" type="number" min="1" max="10" value="1" class="border w-12 p-1"> px
+    </label>
+</div>
+
+
+<!-- Global Font Toolbar -->
+<div id="globalToolbar" class="fixed top-0 left-0 w-full bg-white shadow z-50 flex items-center space-x-2 p-2" style="display:none;">
+    <div id="fontControls" class="flex items-center space-x-2" style="display:none;">
+        <label>Font:
+            <select id="fontFamilySelect" class="border p-1">
+                <option value="Arial">Arial</option>
+                <option value="Times New Roman">Times New Roman</option>
+                <option value="Courier New">Courier New</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Verdana">Verdana</option>
+                <option value="Tahoma">Tahoma</option>
+            </select>
+        </label>
+        <label>Size:
+            <select id="fontSizeSelect" class="border p-1">
+                <option value="12">12px</option>
+                <option value="14">14px</option>
+                <option value="16">16px</option>
+                <option value="18">18px</option>
+                <option value="24">24px</option>
+                <option value="32">32px</option>
+                <option value="48">48px</option>
+            </select>
+        </label>
+        <label>Text Color:
+            <input id="textColorPicker" type="color" class="border p-1 align-middle" value="#111111" style="width:32px;">
+            <select id="textColorPreset" class="border p-1 align-middle">
+                <option value="#111111">Black</option>
+                <option value="#e11d48">Red</option>
+                <option value="#2563eb">Blue</option>
+                <option value="#16a34a">Green</option>
+                <option value="#f59e42">Orange</option>
+                <option value="#fbbf24">Yellow</option>
+                <option value="#f1f5f9">White</option>
+            </select>
+        </label>
+        <label>Highlight:
+            <input id="highlightColorPicker" type="color" class="border p-1 align-middle" value="#ffff00" style="width:32px;">
+            <select id="highlightColorPreset" class="border p-1 align-middle">
+                <option value="">None</option>
+                <option value="#ffff00">Yellow</option>
+                <option value="#fbbf24">Orange</option>
+                <option value="#a3e635">Lime</option>
+                <option value="#38bdf8">Cyan</option>
+                <option value="#f472b6">Pink</option>
+            </select>
+        </label>
+        <button id="boldBtn" class="font-bold border px-2">B</button>
+        <button id="italicBtn" class="italic border px-2">I</button>
+        <span class="border-l mx-1 h-6"></span>
+        <button id="alignLeftBtn" class="border px-2" title="Align Left" style="font-size:14px;line-height:1;">
+            <svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="2"/><rect x="1" y="6" width="10" height="2"/><rect x="1" y="10" width="14" height="2"/><rect x="1" y="14" width="8" height="2"/></svg>
+        </button>
+        <button id="alignCenterBtn" class="border px-2" title="Align Center" style="font-size:14px;line-height:1;">
+            <svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="2"/><rect x="3" y="6" width="10" height="2"/><rect x="1" y="10" width="14" height="2"/><rect x="4" y="14" width="8" height="2"/></svg>
+        </button>
+        <button id="alignRightBtn" class="border px-2" title="Align Right" style="font-size:14px;line-height:1;">
+            <svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="2"/><rect x="5" y="6" width="10" height="2"/><rect x="1" y="10" width="14" height="2"/><rect x="7" y="14" width="8" height="2"/></svg>
+        </button>
+        <button id="alignJustifyBtn" class="border px-2" title="Justify" style="font-size:14px;line-height:1;">
+            <svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="2"/><rect x="1" y="6" width="14" height="2"/><rect x="1" y="10" width="14" height="2"/><rect x="1" y="14" width="14" height="2"/></svg>
+        </button>
+        <span class="border-l mx-1 h-6"></span>
+        <button id="deleteElementBtn" class="border px-2 text-red-600" title="Delete Selected">🗑️ Delete</button>
+    </div>
+    <div id="imageControls" class="flex items-center space-x-2" style="display:none;">
+        <button id="bringForwardBtn" class="border px-2">Bring Forward</button>
+        <button id="sendBackBtn" class="border px-2">Send Back</button>
+        <label>Opacity:
+            <input id="imageOpacityRange" type="range" min="0.1" max="1" step="0.05" value="1" class="align-middle" style="width:80px;">
+        </label>
+        <span class="border-l mx-1 h-6"></span>
+        <label>Brightness:
+            <input id="imgBrightnessRange" type="range" min="0" max="200" step="1" value="100" class="align-middle" style="width:70px;">
+        </label>
+        <label>Contrast:
+            <input id="imgContrastRange" type="range" min="0" max="200" step="1" value="100" class="align-middle" style="width:70px;">
+        </label>
+        <label>Saturation:
+            <input id="imgSaturationRange" type="range" min="0" max="200" step="1" value="100" class="align-middle" style="width:70px;">
+        </label>
+    </div>
+</div>
+
+<div class="flex h-screen">
+
+<!-- Sidebar -->
+<div class="w-64 bg-white border-r p-4 space-y-3">
+
+<h2 class="font-bold text-lg">Elements</h2>
+
+<button class="w-full bg-blue-500 text-white p-2" onclick="builder.addHeading()">Heading</button>
+<button class="w-full bg-blue-500 text-white p-2" onclick="builder.addParagraph()">Paragraph</button>
+<button class="w-full bg-blue-500 text-white p-2" onclick="builder.addTable()">Table</button>
+<!-- Table Insert Dialog -->
+<div id="tableDialog" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-30 z-50" style="display:none;">
+    <div class="bg-white p-6 rounded shadow space-y-4">
+        <h2 class="font-bold text-lg">Insert Table</h2>
+        <div class="flex space-x-4">
+            <label>Rows: <input id="tableRows" type="number" min="1" max="20" value="2" class="border p-1 w-16"></label>
+            <label>Columns: <input id="tableCols" type="number" min="1" max="10" value="2" class="border p-1 w-16"></label>
+        </div>
+        <div class="flex space-x-2 justify-end">
+            <button class="bg-gray-300 px-3 py-1 rounded" onclick="document.getElementById('tableDialog').style.display='none'">Cancel</button>
+            <button class="bg-blue-500 text-white px-3 py-1 rounded" onclick="builder.confirmAddTable()">Insert</button>
+        </div>
+    </div>
+</div>
+
+<button class="w-full bg-blue-500 text-white p-2" onclick="document.getElementById('imgUpload').click()">Add Image</button>
+<input type="file" id="imgUpload" accept="image/*" multiple class="hidden"/>
+
+<hr>
+
+<h2 class="font-bold">Page Size</h2>
+
+<select id="pageSize" class="w-full border p-2" onchange="builder.updatePageSize()">
+<option value="A4">A4</option>
+<option value="LETTER">Letter</option>
+    <option value="A3">A3</option>
+    <option value="A5">A5</option>
+    <option value="LEGAL">Legal</option>
+    <option value="TABLOID">Tabloid</option>
+    <option value="EXECUTIVE">Executive</option>
+</select>
+
+<select id="orientation" class="w-full border p-2" onchange="builder.updatePageSize()">
+<option value="portrait">Portrait</option>
+<option value="landscape">Landscape</option>
+</select>
+<button class="bg-purple-600 text-white w-full p-2" onclick="exportPDF()">
+Export to PDF
+</button>
+<button class="bg-indigo-600 text-white w-full p-2" onclick="builder.exportHTML()">
+Export as HTML
+</button>
+
+</div>
+
+<!-- Canvas -->
+<div class="flex-1 flex justify-center items-start overflow-auto p-10">
+
+<div id="canvas" class="canvas-page"></div>
+
+</div>
+
+</div>
+
+<script src="templateBuilder.js"></script>
+<script>
+// Table toolbar event handlers will be initialized by builder.initToolbar()
+const builder = new TemplateBuilder("canvas");
+document.getElementById("imgUpload").addEventListener("change", e=>{
+    for(const file of e.target.files) {
+        builder.addImage(file);
+    }
+    e.target.value = ''; // Reset so same file can be added again
+});
+// Override Table button to show dialog
+document.querySelector('button[onclick="builder.addTable()"]')
+  .setAttribute('onclick', 'builder.showTableDialog()');
+function exportPDF() {
+    builder.exportPDF();
+}
+window.onload = function() {
+    builder.initToolbar();
+}
+</script>
+
+</body>
+</html>
